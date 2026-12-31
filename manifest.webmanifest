@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "We Todah — 2027 Gratitude Journal",
+  "short_name": "We Todah",
+  "description": "A gentle daily space for gratitude, scripture and prayer.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f2e9",
+  "theme_color": "#f7f2e9",
+  "icons": [
+    { "src": "./icons/we-todah.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
