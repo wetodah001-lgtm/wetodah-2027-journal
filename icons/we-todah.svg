@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#f7f2e9"/>
+<circle cx="256" cy="256" r="184" fill="#465343"/>
+<path d="M256 105c23 55 45 77 100 100-55 23-77 45-100 100-23-55-45-77-100-100 55-23 77-45 100-100Z" fill="#f7f2e9"/>
+<path d="M256 207c15 28 21 34 49 49-28 15-34 21-49 49-15-28-21-34-49-49 28-15 34-21 49-49Z" fill="#b99baf"/>
+<text x="256" y="390" text-anchor="middle" font-family="Georgia,serif" font-size="54" fill="#f7f2e9">WT</text>
+</svg>
