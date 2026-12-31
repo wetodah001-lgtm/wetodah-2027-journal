@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f7f2e9"><title>We Todah — 2027 Gratitude Journal</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f7f2e9"><meta name="description" content="A gentle daily space to pause, notice God’s faithfulness, and write down what you are thankful for."><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/we-todah.svg" type="image/svg+xml"><title>We Todah — 2027 Gratitude Journal</title>
 <style>
 :root{--ivory:#f7f2e9;--paper:#fffdf9;--mauve:#b99baf;--mauve2:#d8c8d2;--gold:#9b825e;--green:#465343;--ink:#39343a;--muted:#817781;--line:#e9e0e4;--shadow:0 16px 44px rgba(62,48,57,.09)}
 *{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}body{margin:0;background:var(--ivory);color:var(--ink);font-family:Georgia,'Times New Roman',serif;min-height:100vh}button,textarea{font:inherit}button{cursor:pointer}
@@ -42,4 +42,5 @@ function renderCalendarMonthActive(index){Array.from($('calendarMonths').childre
 function openCalendar(){renderCalendar();$('calendarPanel').hidden=false;$('journalLayout').hidden=true;$('calendarPanel').scrollIntoView({behavior:'smooth',block:'start'});$('mobileMenu').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false')}
 function closeCalendar(){$('calendarPanel').hidden=true;$('journalLayout').hidden=false}
 $('calendarBtn').onclick=openCalendar;$('closeCalendarBtn').onclick=closeCalendar;render();renderSavedCards();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('We Todah offline setup unavailable:',err)));}
 </script></body></html>
