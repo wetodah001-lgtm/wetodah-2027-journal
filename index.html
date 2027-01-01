@@ -45,27 +45,46 @@ function closeCalendar(){$('calendarPanel').hidden=true;$('journalLayout').hidde
 $('calendarBtn').onclick=openCalendar;$('closeCalendarBtn').onclick=closeCalendar;render();renderSavedCards();
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 OneSignalDeferred.push(async function(OneSignal) {
-  await OneSignal.init({ appId: "9170f860-66a0-4ba8-9531-9b312f887e92" });
+  await OneSignal.init({
+    appId: "9170f860-66a0-4ba8-9531-9b312f887e92",
+    serviceWorkerPath: "/wetodah-2027-journal/push/onesignal/OneSignalSDKWorker.js",
+    serviceWorkerParam: { scope: "/wetodah-2027-journal/push/onesignal/" }
+  });
   const notifyButton = $('enableNotificationsBtn');
   if (notifyButton) {
-    notifyButton.disabled = false;
-    notifyButton.textContent = OneSignal.Notifications.permission ? 'Notifications enabled' : 'Enable notifications';
+    const refreshNotificationButton = () => {
+      const subscribed = OneSignal.User.PushSubscription.optedIn === true;
+      notifyButton.textContent = subscribed ? 'Notifications enabled' : 'Enable notifications';
+    };
+    refreshNotificationButton();
+    OneSignal.User.PushSubscription.addEventListener('change', refreshNotificationButton);
     notifyButton.onclick = async () => {
       if (!OneSignal.Notifications.isPushSupported()) {
         alert('Push notifications are not supported in this browser. Please use the latest Chrome browser.');
         return;
       }
-      if (OneSignal.Notifications.permission) {
-        alert('Notifications are already allowed for this browser. We will next check the subscription status.');
-        return;
-      }
       try {
-        await OneSignal.Notifications.requestPermission();
-        notifyButton.textContent = OneSignal.Notifications.permission ? 'Notifications enabled' : 'Enable notifications';
-        alert(OneSignal.Notifications.permission ? 'Thank you! Notifications are allowed on this device.' : 'Permission was not granted. You can enable it in Chrome site settings.');
+        if (!OneSignal.Notifications.permission) {
+          await OneSignal.Notifications.requestPermission();
+        }
+        if (!OneSignal.Notifications.permission) {
+          alert('Notification permission is still blocked. Please allow notifications for this site in Chrome settings, then try again.');
+          return;
+        }
+        await OneSignal.User.PushSubscription.optIn();
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        const subscription = OneSignal.User.PushSubscription;
+        refreshNotificationButton();
+        if (subscription.optedIn && subscription.id) {
+          alert('Success! This browser is subscribed to We Todah notifications. We can now test delivery from your OneSignal dashboard.');
+        } else if (subscription.optedIn) {
+          alert('Your subscription is being registered. Please wait a moment, refresh We Todah, and check again.');
+        } else {
+          alert('Chrome allows notifications, but OneSignal has not completed the subscription yet. Please try again in a moment.');
+        }
       } catch (error) {
-        console.error('We Todah notification permission error:', error);
-        alert('We could not open the notification permission request. Please check Chrome site settings and try again.');
+        console.error('We Todah notification subscription error:', error);
+        alert('We could not complete the notification subscription. Please try again and tell us the exact message if it happens again.');
       }
     };
   }
