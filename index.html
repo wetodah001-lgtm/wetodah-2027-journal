@@ -45,11 +45,9 @@ function closeCalendar(){$('calendarPanel').hidden=true;$('journalLayout').hidde
 $('calendarBtn').onclick=openCalendar;$('closeCalendarBtn').onclick=closeCalendar;render();renderSavedCards();
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 OneSignalDeferred.push(async function(OneSignal) {
-  await OneSignal.init({
-    appId: "9170f860-66a0-4ba8-9531-9b312f887e92",
-    serviceWorkerPath: "/wetodah-2027-journal/push/onesignal/OneSignalSDKWorker.js",
-    serviceWorkerParam: { scope: "/wetodah-2027-journal/push/onesignal/" }
-  });
+  // This is a Typical Site integration. The custom worker path is configured
+  // in the OneSignal dashboard, so do not override it here.
+  await OneSignal.init({ appId: "9170f860-66a0-4ba8-9531-9b312f887e92" });
   const notifyButton = $('enableNotificationsBtn');
   if (notifyButton) {
     const refreshNotificationButton = () => {
@@ -57,7 +55,7 @@ OneSignalDeferred.push(async function(OneSignal) {
       notifyButton.textContent = subscribed ? 'Notifications enabled' : 'Enable notifications';
     };
     refreshNotificationButton();
-    OneSignal.User.PushSubscription.addEventListener('change', refreshNotificationButton);
+    OneSignal.User.PushSubscription.addEventListener('change', () => refreshNotificationButton());
     notifyButton.onclick = async () => {
       if (!OneSignal.Notifications.isPushSupported()) {
         alert('Push notifications are not supported in this browser. Please use the latest Chrome browser.');
