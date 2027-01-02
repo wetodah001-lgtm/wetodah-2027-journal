@@ -39,7 +39,7 @@
 <div class="auth-actions"><button class="auth-primary" id="weTodahSignIn" type="submit">Sign in</button><button class="auth-secondary" id="weTodahSignUp" type="button">Create account</button></div>
 </form>
 <p class="auth-message" id="weTodahAuthMessage" role="status">Sign in with your We Todah customer account, or create an account to request access.</p>
-<button class="auth-signout" id="weTodahSignOut" type="button">Sign out</button>
+<button class="auth-secondary" id="weTodahResend" type="button" style="width:100%;margin-top:10px">Resend confirmation email</button><button class="auth-signout" id="weTodahSignOut" type="button">Sign out</button>
 <div class="auth-note">New accounts require approval before the journal opens. Please keep your login details private.</div>
 </div></section>
 <div class="app">
@@ -64,13 +64,14 @@
   const signUp=document.getElementById('weTodahSignUp');
   const signIn=document.getElementById('weTodahSignIn');
   const signOut=document.getElementById('weTodahSignOut');
+  const resend=document.getElementById('weTodahResend');
   const shell=document.getElementById('weTodahAuthShell');
   if(!window.supabase||!window.supabase.createClient){message.textContent='The secure sign-in service could not load. Please check your internet connection and refresh.';return;}
   const client=window.supabase.createClient(projectUrl,publishableKey);
   window.weTodahAuthClient=client;
   let busy=false;
   function say(text){message.textContent=text;}
-  function lock(yes){busy=yes;signUp.disabled=yes;signIn.disabled=yes;signOut.disabled=yes;}
+  function lock(yes){busy=yes;signUp.disabled=yes;signIn.disabled=yes;signOut.disabled=yes;resend.disabled=yes;}
   async function checkAccess(user){
     shell.hidden=false;
     document.querySelector('.app').style.setProperty('display','none','important');
@@ -102,12 +103,17 @@
       const email=document.getElementById('weTodahEmail').value.trim();
       const password=document.getElementById('weTodahPassword').value;
       if(!email||password.length<8)throw new Error('Enter a valid email and a password of at least 8 characters.');
-      const {data,error}=await client.auth.signUp({email,password});
+      const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://wetodah001-lgtm.github.io/wetodah-2027-journal/'}});
       if(error)throw error;
       if(data.session&&data.user){await checkAccess(data.user);}
       else{say('Your account request has been created. Please check your email to confirm your address, then return here to sign in. Journal access remains pending until approved.');}
     }catch(error){say(error.message||'We could not create your account. Please try again.');}
     finally{lock(false);}
+  });
+  resend.addEventListener('click',async function(){
+    if(busy)return;lock(true);say('Sending a fresh confirmation email…');
+    try{const email=document.getElementById('weTodahEmail').value.trim();if(!email)throw new Error('Enter your email address first.');const {error}=await client.auth.resend({type:'signup',email,options:{emailRedirectTo:'https://wetodah001-lgtm.github.io/wetodah-2027-journal/'}});if(error)throw error;say('If this address has an unconfirmed account, a new confirmation email has been requested. Check Inbox and Spam.');}
+    catch(error){say(error.message||'Could not resend the email. Please try again later.');}finally{lock(false);}
   });
   signOut.addEventListener('click',async function(){lock(true);try{await client.auth.signOut();shell.hidden=false;signOut.style.display='none';say('You have signed out.');}finally{lock(false);}});
   client.auth.getSession().then(({data})=>{if(data.session)checkAccess(data.session.user);else say('Sign in with your We Todah customer account, or create an account to request access.');});
